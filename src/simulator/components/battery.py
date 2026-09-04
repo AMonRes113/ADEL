@@ -1,19 +1,17 @@
 from .base import Component
-from ..circuit.terminal import Terminal
 
 
 class Battery(Component):
     """Representa una batería ideal como fuente de voltaje."""
 
     def __init__(self, name: str, voltage: float):
-        super().__init__(name, 2)
+        super().__init__(name, ["+", "-"])
 
         self.voltage = voltage
 
-        self.terminals = [
-            Terminal(self, "+"),
-            Terminal(self, "-")
-        ]
+    def get_voltage(self) -> float:
+        """Devuelve el voltaje de la batería."""
+        return self.voltage
 
     def __repr__(self):
         return (
