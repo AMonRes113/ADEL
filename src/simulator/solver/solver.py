@@ -9,11 +9,7 @@ class CircuitSolver:
         voltage: float,
         resistance: float
     ) -> float:
-        """
-        Calcula corriente mediante la Ley de Ohm.
-
-        I = V / R
-        """
+        """Calcula corriente mediante la Ley de Ohm: I = V / R."""
 
         if resistance == 0:
             raise ValueError(
@@ -28,11 +24,7 @@ class CircuitSolver:
         current: float,
         resistance: float
     ) -> float:
-        """
-        Calcula voltaje mediante la Ley de Ohm.
-
-        V = I × R
-        """
+        """Calcula voltaje: V = I × R."""
 
         return current * resistance
 
@@ -41,11 +33,7 @@ class CircuitSolver:
         voltage: float,
         current: float
     ) -> float:
-        """
-        Calcula potencia eléctrica.
-
-        P = V × I
-        """
+        """Calcula potencia eléctrica: P = V × I."""
 
         return voltage * current
 
@@ -142,7 +130,8 @@ class CircuitSolver:
                     component_name=f"R{index + 1}",
                     voltage=component_voltage,
                     current=total_current,
-                    power=component_power
+                    power=component_power,
+                    resistance=resistance
                 )
             )
 
@@ -192,7 +181,8 @@ class CircuitSolver:
                     component_name=f"R{index + 1}",
                     voltage=voltage,
                     current=component_current,
-                    power=component_power
+                    power=component_power,
+                    resistance=resistance
                 )
             )
 
