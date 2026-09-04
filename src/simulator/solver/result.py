@@ -6,12 +6,14 @@ class ComponentResult:
         component_name: str,
         voltage: float,
         current: float,
-        power: float
+        power: float,
+        resistance: float
     ):
         self.component_name = component_name
         self.voltage = voltage
         self.current = current
         self.power = power
+        self.resistance = resistance
 
     def __repr__(self):
         return (
@@ -19,7 +21,8 @@ class ComponentResult:
             f"component='{self.component_name}', "
             f"voltage={self.voltage}V, "
             f"current={self.current}A, "
-            f"power={self.power}W)"
+            f"power={self.power}W, "
+            f"resistance={self.resistance}Ω)"
         )
 
 

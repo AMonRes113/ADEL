@@ -11,3 +11,4 @@ class Terminal:
             f"Terminal(component='{self.component.name}', "
             f"name='{self.name}')"
         )
+    
