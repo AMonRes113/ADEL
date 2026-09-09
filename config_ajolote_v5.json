@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "dim_input": 128,
+  "dim_hidden": [
+    256,
+    128
+  ],
+  "dim_output": 128,
+  "learning_rate": 0.001,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "gradient_clip": 1.0,
+  "batch_size": 32,
+  "router_hidden": 64,
+  "confidence_threshold": 0.6,
+  "max_memories": 5000,
+  "working_memory_size": 12,
+  "consolidation_similarity": 0.97,
+  "memory_similarity_threshold": 0.35,
+  "assistant_name": "Ajolote",
+  "system_personality": "Eres Ajolote, un asistente local experimental. Responde en español de forma clara, natural y útil. No inventes recuerdos.",
+  "ollama": {
+    "enabled": true,
+    "url": "http://127.0.0.1:11434/api/generate",
+    "model": "llama3.1:8b",
+    "timeout": 90,
+    "temperature": 0.7,
+    "num_predict": 300
+  },
+  "paths": {
+    "brain": "brain",
+    "memory": "memory",
+    "plugins": "plugins",
+    "logs": "logs",
+    "checkpoints": "checkpoints"
+  }
+}
