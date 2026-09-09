@@ -1,4 +1,4 @@
-from src.simulator.components import Battery, Resistor
+from src.simulator.components import Resistor, Battery
 from src.simulator.solver import CircuitSolver
 
 
@@ -6,50 +6,39 @@ from src.simulator.solver import CircuitSolver
 # FUNCIONES GENERALES
 # ============================================================
 
-def pedir_numero(
-    mensaje: str,
-    minimo: float | None = None
-) -> float:
-    """Pide un número al usuario y valida su valor."""
+def pedir_numero(mensaje: str, minimo: float = 0) -> float:
+    """Solicita un número válido al usuario."""
 
     while True:
         try:
             valor = float(input(mensaje))
 
-            if minimo is not None and valor < minimo:
+            if valor < minimo:
                 print(
-                    f"El valor debe ser mayor o igual a {minimo}."
+                    f"\nEl valor debe ser mayor o igual a {minimo}."
                 )
                 continue
 
             return valor
 
         except ValueError:
-            print("Introduce un número válido.")
+            print("\nIntroduce un número válido.")
 
 
-def pedir_color(
-    mensaje: str,
-    colores_validos: list[str]
-) -> str:
-    """Pide un color y valida que esté disponible."""
+def pedir_color(mensaje: str, opciones: list[str]) -> str:
+    """Solicita un color válido."""
 
     while True:
         color = input(mensaje).strip().lower()
 
-        if color in colores_validos:
+        if color in opciones:
             return color
 
         print("\nOpción no disponible.")
         print("Opciones restantes:")
-        print(", ".join(colores_validos))
 
-
-def mostrar_encabezado():
-    print("\n" + "=" * 60)
-    print("                         ADEL")
-    print("                 SIMULADOR DE CIRCUITOS")
-    print("=" * 60)
+        for opcion in opciones:
+            print(f"  - {opcion}")
 
 
 # ============================================================
@@ -69,6 +58,7 @@ COLORES_DIGITOS = [
     "blanco"
 ]
 
+
 COLORES_MULTIPLICADOR = [
     "negro",
     "marron",
@@ -84,6 +74,7 @@ COLORES_MULTIPLICADOR = [
     "plateado"
 ]
 
+
 COLORES_TOLERANCIA = [
     "dorado",
     "plateado",
@@ -92,79 +83,126 @@ COLORES_TOLERANCIA = [
 
 
 def crear_resistor_por_colores(numero: int) -> Resistor:
-    """Solicita las cuatro bandas y crea una resistencia."""
+    """Crea una resistencia utilizando código de colores."""
 
-    print(f"\n--- CÓDIGO DE COLORES DE R{numero} ---")
+    print(f"\n--- R{numero} ---")
+    print("Introduce el código de colores de la resistencia.")
 
-    print("\nColores disponibles para las primeras dos bandas:")
-    print(", ".join(COLORES_DIGITOS))
-
+    print("\nPrimera banda")
     primera = pedir_color(
-        "Primera banda: ",
+        "> ",
         COLORES_DIGITOS
     )
 
+    while primera == "negro":
+        print(
+            "\nLa primera banda no puede ser negra."
+        )
+
+        primera = pedir_color(
+            "Selecciona otro color: ",
+            COLORES_DIGITOS
+        )
+
+    print("\nSegunda banda")
     segunda = pedir_color(
-        "Segunda banda: ",
+        "> ",
         COLORES_DIGITOS
     )
 
-    print("\nColores disponibles para el multiplicador:")
-    print(", ".join(COLORES_MULTIPLICADOR))
-
+    print("\nMultiplicador")
     multiplicador = pedir_color(
-        "Factor multiplicativo: ",
+        "> ",
         COLORES_MULTIPLICADOR
     )
 
-    print("\nColores disponibles para la tolerancia:")
-    print(", ".join(COLORES_TOLERANCIA))
-
+    print("\nTolerancia")
     tolerancia = pedir_color(
-        "Cuarta banda (tolerancia): ",
+        "> ",
         COLORES_TOLERANCIA
     )
 
     try:
         resistor = Resistor.from_color_code(
-            f"R{numero}",
-            primera,
-            segunda,
-            multiplicador,
-            tolerancia
+            name=f"R{numero}",
+            first_band=primera,
+            second_band=segunda,
+            multiplier=multiplicador,
+            tolerance=tolerancia
         )
 
     except ValueError as error:
         print(f"\nERROR: {error}")
-        print("Vuelve a introducir la resistencia.")
-        return crear_resistor_por_colores(numero)
+        raise
 
     print("\nRESISTENCIA CREADA")
     print("-" * 60)
-
     print(
         f"  R{numero}: "
-        f"{primera} - {segunda} - "
-        f"{multiplicador} - {tolerancia}"
+        f"{resistor.get_resistance():.4f} Ω"
     )
-
     print(
-        f"  Valor: {resistor.resistance:.4f} Ω"
-    )
-
-    print(
-        f"  Tolerancia: ±{resistor.get_tolerance()}%"
+        f"  Tolerancia: "
+        f"±{resistor.get_tolerance()}%"
     )
 
     rango = resistor.get_resistance_range()
 
     if rango is not None:
         print(
-            f"  Rango: {rango[0]:.4f} Ω "
-            f"hasta {rango[1]:.4f} Ω"
+            f"  Rango: "
+            f"{rango[0]:.4f} Ω "
+            f"a "
+            f"{rango[1]:.4f} Ω"
         )
 
     return resistor
+
+
+def crear_resistor(numero: int) -> Resistor:
+    """
+    Permite introducir una resistencia por colores
+    o directamente en ohmios.
+    """
+
+    print(f"\n--- R{numero} ---")
+    print("\n¿Cómo quieres introducir esta resistencia?\n")
+    print("1. Código de colores")
+    print("2. Introducir valor en ohmios")
+
+    while True:
+        opcion = input("\n> ").strip()
+
+        if opcion == "1":
+            return crear_resistor_por_colores(numero)
+
+        elif opcion == "2":
+            resistance = pedir_numero(
+                f"Valor de R{numero} [Ω]: ",
+                0.000001
+            )
+
+            resistor = Resistor(
+                name=f"R{numero}",
+                resistance=resistance
+            )
+
+            print("\nRESISTENCIA CREADA")
+            print("-" * 60)
+            print(
+                f"  R{numero}: "
+                f"{resistance:.4f} Ω"
+            )
+            print(
+                "  Tolerancia: "
+                "No especificada"
+            )
+
+            return resistor
+
+        else:
+            print("\nOpción no válida.")
+            print("Selecciona 1 o 2.")
 
 
 # ============================================================
@@ -172,127 +210,172 @@ def crear_resistor_por_colores(numero: int) -> Resistor:
 # ============================================================
 
 def mostrar_circuito_serie(bateria, resistencias):
-    """Muestra una representación de un circuito en serie."""
+    """Muestra visualmente un circuito en serie."""
 
-    print("\nCIRCUITO")
+    print("\nCIRCUITO EN SERIE")
+    print("-" * 60)
+
+    circuito = (
+        f"  (+) ──"
+    )
+
+    for resistor in resistencias:
+        circuito += (
+            f"[ {resistor.name} "
+            f"{resistor.resistance:.2f} Ω ]──"
+        )
+
+    circuito += (
+        f"[ {bateria.name} "
+        f"{bateria.voltage:.2f} V ]──(-)"
+    )
+
+    print(circuito)
+
+
+def mostrar_circuito_paralelo(bateria, resistencias):
+    """Muestra visualmente un circuito en paralelo."""
+
+    print("\nCIRCUITO EN PARALELO")
     print("-" * 60)
 
     print(
-        f"  (+) ──[ {resistencias[0].name} "
-        f"{resistencias[0].resistance:.2f} Ω ]"
+        f"  (+) ──┬──[ {resistencias[0].name} "
+        f"{resistencias[0].resistance:.2f} Ω ]──┬──"
     )
 
     for resistor in resistencias[1:]:
         print(
-            f"       ──[ {resistor.name} "
-            f"{resistor.resistance:.2f} Ω ]"
+            f"        ├──[ {resistor.name} "
+            f"{resistor.resistance:.2f} Ω ]──┤"
         )
 
     print(
-        f"       ──[ {bateria.name} "
-        f"{bateria.voltage:.2f} V ]── (-)"
+        f"  (-) ──┴──[ {bateria.name} "
+        f"{bateria.voltage:.2f} V ]────┴──"
     )
 
 
-def mostrar_circuito_paralelo(bateria, resistencias):
-    """Muestra una representación de un circuito en paralelo."""
+def mostrar_circuito_mixto(bateria, resistencias):
+    """
+    Muestra visualmente:
 
-    print("\nCIRCUITO")
+    R1 ── (R2 || R3) ── R4
+    """
+
+    print("\nCIRCUITO MIXTO")
     print("-" * 60)
 
-    print("             ┌──────────────────────────┐")
-
-    for i, resistor in enumerate(resistencias):
-
-        if i == 0:
-            print(
-                f"  (+) ───────┤ {resistor.name} "
-                f"({resistor.resistance:.2f} Ω)"
-            )
-
-        else:
-            print(
-                f"             ├── {resistor.name} "
-                f"({resistor.resistance:.2f} Ω)"
-            )
-
-    print("             └──────────────────────────┘")
+    r1, r2, r3, r4 = resistencias
 
     print(
-        f"                       {bateria.name} "
-        f"({bateria.voltage:.2f} V)"
+        f"  (+) ──[ {r1.name} "
+        f"{r1.resistance:.2f} Ω ]──┬──"
+        f"[ {r2.name} "
+        f"{r2.resistance:.2f} Ω ]──┬──"
     )
 
-    print("  (-) ─────────────────────────────────")
+    print(
+        f"                         │"
+    )
+
+    print(
+        f"                         └──"
+        f"[ {r3.name} "
+        f"{r3.resistance:.2f} Ω ]──┘"
+    )
+
+    print(
+        f"                                  ──"
+        f"[ {r4.name} "
+        f"{r4.resistance:.2f} Ω ]──"
+    )
+
+    print(
+        f"                                  "
+        f"[ {bateria.name} "
+        f"{bateria.voltage:.2f} V ]──(-)"
+    )
 
 
 # ============================================================
-# RESULTADOS
+# MOSTRAR RESULTADOS
 # ============================================================
 
 def mostrar_resultados(result, resistencias):
-    """Muestra los resultados generales y por componente."""
+    """Muestra los resultados eléctricos."""
 
     print("\nRESULTADOS")
     print("-" * 60)
 
     print(
-        f"Resistencia total : "
-        f"{result.total_resistance:.4f} Ω"
+        f"  Resistencia total : "
+        f"{result.total_resistance:.6f} Ω"
     )
 
     print(
-        f"Corriente total   : "
-        f"{result.total_current:.4f} A"
+        f"  Corriente total   : "
+        f"{result.total_current:.6f} A"
     )
 
     print(
-        f"Potencia total    : "
-        f"{result.total_power:.4f} W"
+        f"  Potencia total    : "
+        f"{result.total_power:.6f} W"
     )
 
-    print("\nPOR COMPONENTE")
+    print("\nRESULTADOS POR COMPONENTE")
     print("-" * 60)
 
-    for component, resistor in zip(
-        result.component_results,
-        resistencias
+    for resistor, component_result in zip(
+        resistencias,
+        result.component_results
     ):
-
-        print(f"\n{component.component_name}:")
+        print(f"\n  {resistor.name}")
 
         print(
-            f"  Bandas    : "
-            f"{resistor.first_band} - "
-            f"{resistor.second_band} - "
-            f"{resistor.multiplier} - "
-            f"{resistor.tolerance}"
+            f"    Resistencia : "
+            f"{component_result.resistance:.6f} Ω"
         )
 
         print(
-            f"  Resistencia: "
-            f"{resistor.resistance:.4f} Ω"
+            f"    Voltaje     : "
+            f"{component_result.voltage:.6f} V"
         )
 
         print(
-            f"  Tolerancia : "
-            f"±{resistor.get_tolerance()}%"
+            f"    Corriente   : "
+            f"{component_result.current:.6f} A"
         )
 
         print(
-            f"  Voltaje   : "
-            f"{component.voltage:.4f} V"
+            f"    Potencia    : "
+            f"{component_result.power:.6f} W"
         )
 
-        print(
-            f"  Corriente : "
-            f"{component.current:.4f} A"
-        )
+        if resistor.tolerance is not None:
+            print(
+                f"    Bandas      : "
+                f"{resistor.first_band} - "
+                f"{resistor.second_band} - "
+                f"{resistor.multiplier} - "
+                f"{resistor.tolerance}"
+            )
+        else:
+            print(
+                "    Bandas      : "
+                "No especificadas"
+            )
 
-        print(
-            f"  Potencia  : "
-            f"{component.power:.4f} W"
-        )
+        if resistor.get_tolerance() is not None:
+            print(
+                f"    Tolerancia  : "
+                f"±{resistor.get_tolerance()}%"
+            )
+        else:
+            print(
+                "    Tolerancia  : "
+                "No especificada"
+            )
 
 
 # ============================================================
@@ -300,18 +383,18 @@ def mostrar_resultados(result, resistencias):
 # ============================================================
 
 def resolver_serie():
-    """Solicita los datos y resuelve un circuito en serie."""
+    """Crea y resuelve un circuito en serie."""
 
     print("\n--- CIRCUITO EN SERIE ---")
 
     voltage = pedir_numero(
-        "Voltaje de la batería [V]: ",
+        "\nVoltaje de la batería [V]: ",
         0
     )
 
     cantidad = int(
         pedir_numero(
-            "Número de resistencias: ",
+            "Cantidad de resistencias: ",
             1
         )
     )
@@ -319,10 +402,14 @@ def resolver_serie():
     resistencias = []
 
     for i in range(cantidad):
-        resistor = crear_resistor_por_colores(i + 1)
+        resistor = crear_resistor(i + 1)
         resistencias.append(resistor)
 
-    bateria = Battery("BAT1", voltage)
+    bateria = Battery(
+        "BAT1",
+        voltage
+    )
+
     solver = CircuitSolver()
 
     try:
@@ -348,56 +435,24 @@ def resolver_serie():
         resistencias
     )
 
-    print("\nVERIFICACIÓN")
-    print("-" * 60)
-
-    voltage_sum = sum(
-        component.voltage
-        for component in result.component_results
-    )
-
-    print(
-        f"Caídas de voltaje : "
-        f"{voltage_sum:.4f} V"
-    )
-
-    print(
-        f"Voltaje fuente    : "
-        f"{bateria.voltage:.4f} V"
-    )
-
-    if abs(
-        voltage_sum - bateria.voltage
-    ) < 0.000001:
-
-        print(
-            "Ley de Kirchhoff de voltajes verificada."
-        )
-
-    else:
-
-        print(
-            "Los voltajes no coinciden."
-        )
-
 
 # ============================================================
 # CIRCUITO EN PARALELO
 # ============================================================
 
 def resolver_paralelo():
-    """Solicita los datos y resuelve un circuito en paralelo."""
+    """Crea y resuelve un circuito en paralelo."""
 
     print("\n--- CIRCUITO EN PARALELO ---")
 
     voltage = pedir_numero(
-        "Voltaje de la batería [V]: ",
+        "\nVoltaje de la batería [V]: ",
         0
     )
 
     cantidad = int(
         pedir_numero(
-            "Número de resistencias: ",
+            "Cantidad de resistencias: ",
             1
         )
     )
@@ -405,10 +460,14 @@ def resolver_paralelo():
     resistencias = []
 
     for i in range(cantidad):
-        resistor = crear_resistor_por_colores(i + 1)
+        resistor = crear_resistor(i + 1)
         resistencias.append(resistor)
 
-    bateria = Battery("BAT1", voltage)
+    bateria = Battery(
+        "BAT1",
+        voltage
+    )
+
     solver = CircuitSolver()
 
     try:
@@ -434,30 +493,100 @@ def resolver_paralelo():
         resistencias
     )
 
+
+# ============================================================
+# CIRCUITO MIXTO
+# ============================================================
+
+def resolver_mixto():
+    """
+    Resuelve un circuito:
+
+    R1 ── (R2 || R3) ── R4
+    """
+
+    print("\n--- CIRCUITO MIXTO ---")
+
+    print("\nEstructura:")
+    print("R1 ── (R2 || R3) ── R4")
+
+    voltage = pedir_numero(
+        "\nVoltaje de la batería [V]: ",
+        0
+    )
+
+    resistencias = []
+
+    for i in range(4):
+        resistor = crear_resistor(i + 1)
+        resistencias.append(resistor)
+
+    bateria = Battery(
+        "BAT1",
+        voltage
+    )
+
+    solver = CircuitSolver()
+
+    try:
+        result = solver.solve_mixed(
+            bateria.get_voltage(),
+            [
+                resistor.get_resistance()
+                for resistor in resistencias
+            ]
+        )
+
+    except ValueError as error:
+        print(f"\nERROR: {error}")
+        return
+
+    mostrar_circuito_mixto(
+        bateria,
+        resistencias
+    )
+
+    mostrar_resultados(
+        result,
+        resistencias
+    )
+
+    # --------------------------------------------------------
+    # VERIFICACIONES DE KIRCHHOFF
+    # --------------------------------------------------------
+
     print("\nVERIFICACIÓN")
     print("-" * 60)
 
-    current_sum = sum(
-        component.current
-        for component in result.component_results
+    r1_result = result.component_results[0]
+    r2_result = result.component_results[1]
+    r3_result = result.component_results[2]
+    r4_result = result.component_results[3]
+
+    # Corrientes en el paralelo
+    corriente_paralelo = (
+        r2_result.current +
+        r3_result.current
     )
 
     print(
-        f"Corrientes de ramas : "
-        f"{current_sum:.4f} A"
+        f"Corriente total       : "
+        f"{result.total_current:.6f} A"
     )
 
     print(
-        f"Corriente total     : "
-        f"{result.total_current:.4f} A"
+        f"Corriente R2 + R3     : "
+        f"{corriente_paralelo:.6f} A"
     )
 
     if abs(
-        current_sum - result.total_current
+        corriente_paralelo -
+        result.total_current
     ) < 0.000001:
 
         print(
-            "Corrientes de las ramas verificadas."
+            "Ley de Kirchhoff de "
+            "corrientes verificada."
         )
 
     else:
@@ -466,24 +595,63 @@ def resolver_paralelo():
             "Las corrientes no coinciden."
         )
 
+    # Voltajes del recorrido
+    voltage_sum = (
+        r1_result.voltage +
+        r2_result.voltage +
+        r4_result.voltage
+    )
+
+    print(
+        f"\nVoltajes del recorrido: "
+        f"{voltage_sum:.6f} V"
+    )
+
+    print(
+        f"Voltaje de la fuente  : "
+        f"{bateria.voltage:.6f} V"
+    )
+
+    if abs(
+        voltage_sum -
+        bateria.voltage
+    ) < 0.000001:
+
+        print(
+            "Ley de Kirchhoff de "
+            "voltajes verificada."
+        )
+
+    else:
+
+        print(
+            "Los voltajes no coinciden."
+        )
+
 
 # ============================================================
 # MENÚ PRINCIPAL
 # ============================================================
 
 def main():
-    """Ejecuta el menú principal de ADEL."""
+    """Ejecuta la demo principal de ADEL."""
+
+    print("=" * 60)
+    print("                 ADEL")
+    print("       SIMULADOR DE CIRCUITOS")
+    print("=" * 60)
 
     while True:
 
-        mostrar_encabezado()
+        print("\nMENÚ PRINCIPAL")
+        print("-" * 60)
 
-        print("\n¿Qué quieres hacer?\n")
         print("1. Circuito en serie")
         print("2. Circuito en paralelo")
-        print("3. Salir")
+        print("3. Circuito mixto")
+        print("4. Salir")
 
-        opcion = input("\n> ")
+        opcion = input("\nSelecciona una opción: ").strip()
 
         if opcion == "1":
 
@@ -495,6 +663,10 @@ def main():
 
         elif opcion == "3":
 
+            resolver_mixto()
+
+        elif opcion == "4":
+
             print("\nCerrando ADEL...")
             break
 
@@ -502,10 +674,10 @@ def main():
 
             print("\nOpción no válida.")
 
-        input(
-            "\nPresiona ENTER para continuar..."
-        )
 
+# ============================================================
+# EJECUCIÓN
+# ============================================================
 
 if __name__ == "__main__":
     main()

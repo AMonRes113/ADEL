@@ -2,7 +2,7 @@ from .result import SolveResult, ComponentResult
 
 
 class CircuitSolver:
-    """Motor matemático de ADEL para circuitos resistivos simples."""
+    """Motor matemático de ADEL para circuitos resistivos."""
 
     @staticmethod
     def calculate_current(
@@ -192,3 +192,131 @@ class CircuitSolver:
             total_power=total_power,
             component_results=component_results
         )
+
+    def solve_mixed(
+        self,
+        voltage: float,
+        resistances: list[float]
+    ) -> SolveResult:
+        """
+        Resuelve un circuito mixto con la estructura:
+
+        R1 ── (R2 || R3) ── R4
+        """
+
+        if len(resistances) != 4:
+            raise ValueError(
+                "El circuito mixto actual necesita "
+                "exactamente 4 resistencias."
+            )
+
+        r1, r2, r3, r4 = resistances
+
+        # Primero resolvemos el paralelo.
+        parallel = self.parallel_resistance(
+            [r2, r3]
+        )
+
+        # Después sumamos las resistencias en serie.
+        total_resistance = self.series_resistance(
+            [r1, parallel, r4]
+        )
+
+        # Corriente total del circuito.
+        total_current = self.calculate_current(
+            voltage,
+            total_resistance
+        )
+
+        total_power = self.calculate_power(
+            voltage,
+            total_current
+        )
+
+        # Voltaje en R1 y R4.
+        voltage_r1 = self.calculate_voltage(
+            total_current,
+            r1
+        )
+
+        voltage_r4 = self.calculate_voltage(
+            total_current,
+            r4
+        )
+
+        # Voltaje que llega al paralelo.
+        parallel_voltage = self.calculate_voltage(
+            total_current,
+            parallel
+        )
+
+        # Corrientes de las ramas.
+        current_r2 = self.calculate_current(
+            parallel_voltage,
+            r2
+        )
+
+        current_r3 = self.calculate_current(
+            parallel_voltage,
+            r3
+        )
+
+        # Potencias individuales.
+        power_r1 = self.calculate_power(
+            voltage_r1,
+            total_current
+        )
+
+        power_r2 = self.calculate_power(
+            parallel_voltage,
+            current_r2
+        )
+
+        power_r3 = self.calculate_power(
+            parallel_voltage,
+            current_r3
+        )
+
+        power_r4 = self.calculate_power(
+            voltage_r4,
+            total_current
+        )
+
+        component_results = [
+            ComponentResult(
+                component_name="R1",
+                voltage=voltage_r1,
+                current=total_current,
+                power=power_r1,
+                resistance=r1
+            ),
+            ComponentResult(
+                component_name="R2",
+                voltage=parallel_voltage,
+                current=current_r2,
+                power=power_r2,
+                resistance=r2
+            ),
+            ComponentResult(
+                component_name="R3",
+                voltage=parallel_voltage,
+                current=current_r3,
+                power=power_r3,
+                resistance=r3
+            ),
+            ComponentResult(
+                component_name="R4",
+                voltage=voltage_r4,
+                current=total_current,
+                power=power_r4,
+                resistance=r4
+            )
+        ]
+
+        return SolveResult(
+            total_resistance=total_resistance,
+            total_current=total_current,
+            total_power=total_power,
+            component_results=component_results
+        )
+

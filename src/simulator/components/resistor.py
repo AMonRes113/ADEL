@@ -17,6 +17,14 @@ class Resistor(Component):
         "blanco": 9,
     }
 
+
+
+
+
+
+
+    
+
     MULTIPLIERS = {
         "negro": 1,
         "marron": 10,
