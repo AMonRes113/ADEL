@@ -25,8 +25,18 @@ def pedir_numero(mensaje: str, minimo: float = 0) -> float:
             print("\nIntroduce un número válido.")
 
 
-def pedir_color(mensaje: str, opciones: list[str]) -> str:
-    """Solicita un color válido."""
+def pedir_color(
+    mensaje: str,
+    opciones: list[str],
+    mostrar_opciones: bool = True
+) -> str:
+    """Solicita un color válido mostrando las opciones disponibles."""
+
+    if mostrar_opciones:
+        print("Opciones disponibles:")
+
+        for opcion in opciones:
+            print(f"  - {opcion}")
 
     while True:
         color = input(mensaje).strip().lower()
@@ -35,7 +45,7 @@ def pedir_color(mensaje: str, opciones: list[str]) -> str:
             return color
 
         print("\nOpción no disponible.")
-        print("Opciones restantes:")
+        print("Opciones disponibles:")
 
         for opcion in opciones:
             print(f"  - {opcion}")
@@ -47,6 +57,20 @@ def pedir_color(mensaje: str, opciones: list[str]) -> str:
 
 COLORES_DIGITOS = [
     "negro",
+    "marron",
+    "rojo",
+    "naranja",
+    "amarillo",
+    "verde",
+    "azul",
+    "violeta",
+    "gris",
+    "blanco"
+]
+
+
+# La primera banda no puede ser negra
+COLORES_PRIMERA_BANDA = [
     "marron",
     "rojo",
     "naranja",
@@ -91,18 +115,8 @@ def crear_resistor_por_colores(numero: int) -> Resistor:
     print("\nPrimera banda")
     primera = pedir_color(
         "> ",
-        COLORES_DIGITOS
+        COLORES_PRIMERA_BANDA
     )
-
-    while primera == "negro":
-        print(
-            "\nLa primera banda no puede ser negra."
-        )
-
-        primera = pedir_color(
-            "Selecciona otro color: ",
-            COLORES_DIGITOS
-        )
 
     print("\nSegunda banda")
     segunda = pedir_color(
