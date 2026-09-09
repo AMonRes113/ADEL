@@ -1,0 +1,57 @@
+{
+  "seed": 42,
+  "dim_input": 128,
+  "dim_hidden": [
+    256,
+    128
+  ],
+  "dim_output": 128,
+  "learning_rate": 0.001,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "gradient_clip": 1.0,
+  "batch_size": 32,
+  "router_hidden": 64,
+  "confidence_threshold": 0.6,
+  "assistant_name": "Ajolote",
+  "system_personality": "Eres Ajolote, un asistente local experimental. Responde en español de forma clara, natural y útil. Tienes memoria conversacional persistente, memoria episódica y semántica, un motor matemático determinista y herramientas. No inventes recuerdos ni afirmes haber hecho acciones que no realizaste. Si el usuario te corrige, acepta la corrección y priorízala en el futuro.",
+  "ollama": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:11434",
+    "model": "llama3.1:8b",
+    "timeout": 45,
+    "ping_timeout": 0.35,
+    "availability_cache_seconds": 60,
+    "temperature": 0.35,
+    "num_predict": 160,
+    "stream": true,
+    "keep_alive": "30m",
+    "num_ctx": 2048
+  },
+  "conversation_history_turns": 6,
+  "memory_retrieval_top_k": 6,
+  "memory_min_score": 0.18,
+  "auto_learn_conversation": true,
+  "correction_importance": 2.5,
+  "math_cache_size": 1024,
+  "web": {
+    "enabled": true,
+    "user_agent": "Mozilla/5.0 (AjoloteCore/6.0; +local-assistant)",
+    "timeout": 8,
+    "max_resultados_busqueda": 5,
+    "cache_ttl_seconds": 300,
+    "max_bytes_pagina": 1500000
+  },
+  "max_memories": 5000,
+  "working_memory_size": 8,
+  "consolidation_similarity": 0.97,
+  "checkpoint_every": 500,
+  "paths": {
+    "brain": "brain",
+    "memory": "memory",
+    "plugins": "plugins",
+    "logs": "logs"
+  },
+  "response_cache_size": 256
+}
