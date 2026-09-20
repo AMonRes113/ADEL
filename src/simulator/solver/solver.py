@@ -1,4 +1,5 @@
 from .result import SolveResult, ComponentResult
+from .topology import Serie, Paralelo
 
 
 class CircuitSolver:
@@ -90,6 +91,16 @@ class CircuitSolver:
         )
 
         return 1 / inverse_sum
+
+    def calculate_topology_resistance(self, topology) -> float:
+        """Calcula la resistencia equivalente de una topología."""
+
+        if not isinstance(topology, (Serie, Paralelo)):
+            raise TypeError(
+                "La topología debe ser una estructura Serie o Paralelo."
+            )
+
+        return topology.resistencia_equivalente()
 
     def solve_series(
         self,
@@ -319,4 +330,3 @@ class CircuitSolver:
             total_power=total_power,
             component_results=component_results
         )
-
