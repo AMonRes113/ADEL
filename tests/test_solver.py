@@ -1,6 +1,6 @@
 from src.simulator.components import Resistor, Battery, DCMotor
 from src.simulator.solver import CircuitSolver
-
+from src.simulator.solver.topology import Serie, Paralelo
 
 def test_resistor_creation():
     resistor = Resistor("R1", 100)
@@ -118,3 +118,19 @@ def test_solve_parallel():
 
     assert result.component_results[0].power == 1.44
     assert result.component_results[1].power == 1.44
+
+def test_calculate_topology_resistance():
+    solver = CircuitSolver()
+
+    r1 = Resistor("R1", 1000)
+    r2 = Resistor("R2", 2000)
+    r3 = Resistor("R3", 3000)
+
+    circuito = Serie(
+        r1,
+        Paralelo(r2, r3)
+    )
+
+    resistencia = solver.calculate_topology_resistance(circuito)
+
+    assert abs(resistencia - 2200) < 0.000001
