@@ -1,0 +1,64 @@
+{
+  "version": "7.0",
+  "step": 3,
+  "memorias": 5,
+  "conceptos": 4,
+  "relaciones": 2,
+  "plugins": [
+    "calculadora",
+    "ohm",
+    "diagnostico_electronico",
+    "adel_serie",
+    "buscar_conocimiento",
+    "buscar_web",
+    "leer_feed",
+    "leer_pagina"
+  ],
+  "ultima_loss": 0.017278852298632373,
+  "ollama_disponible": true,
+  "turnos_en_contexto": 4,
+  "cache_matematica": 0,
+  "cache_respuestas": 1,
+  "motor_algebraico": false,
+  "loss_history": [
+    0.0229818930842602,
+    0.02616708452061485,
+    0.017278852298632373
+  ],
+  "working_memory": [
+    {
+      "texto": "Usuario: hola que eres?",
+      "timestamp": 1789521217.4080718
+    },
+    {
+      "texto": "Ajolote: ⚠️ No encontré información relevante en la base de conocimiento local. Esta información puede ser errónea, favor de verificar.\n\nSoy Ajolote Core, un sistema local con memoria, herramientas y aprendizaje experimental. Estoy aquí para ayudarte con consultas o tareas. ¿En qué puedo asistirte hoy?",
+      "timestamp": 1789521242.9935164
+    },
+    {
+      "texto": "Usuario: Tengo una batería de 9 V y dos resistencias de 1000 ohmios y 2000 ohmios conectadas en serie. ¿Cuál es la resistencia total y qué corriente circula?",
+      "timestamp": 1789521260.8820302
+    },
+    {
+      "texto": "Ajolote: Resultado calculado por ADEL:\nResistencia total: 3000.0 Ω\nCorriente total: 0.003 A\nPotencia total: 0.027 W\nR1: 3.0 V, 0.003 A, 0.009000000000000001 W\nR2: 6.0 V, 0.003 A, 0.018000000000000002 W\n",
+      "timestamp": 1789521260.899149
+    }
+  ],
+  "conversacion": [
+    {
+      "role": "user",
+      "content": "hola que eres?"
+    },
+    {
+      "role": "assistant",
+      "content": "⚠️ No encontré información relevante en la base de conocimiento local. Esta información puede ser errónea, favor de verificar.\n\nSoy Ajolote Core, un sistema local con memoria, herramientas y aprendizaje experimental. Estoy aquí para ayudarte con consultas o tareas. ¿En qué puedo asistirte hoy?"
+    },
+    {
+      "role": "user",
+      "content": "Tengo una batería de 9 V y dos resistencias de 1000 ohmios y 2000 ohmios conectadas en serie. ¿Cuál es la resistencia total y qué corriente circula?"
+    },
+    {
+      "role": "assistant",
+      "content": "Resultado calculado por ADEL:\nResistencia total: 3000.0 Ω\nCorriente total: 0.003 A\nPotencia total: 0.027 W\nR1: 3.0 V, 0.003 A, 0.009000000000000001 W\nR2: 6.0 V, 0.003 A, 0.018000000000000002 W\n"
+    }
+  ]
+}
