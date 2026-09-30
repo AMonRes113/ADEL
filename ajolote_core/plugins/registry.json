@@ -1,0 +1,34 @@
+{
+  "calculadora": {
+    "descripcion": "Calcula expresiones matemáticas",
+    "tarea": "matematica"
+  },
+  "ohm": {
+    "descripcion": "Resuelve la ley de Ohm",
+    "tarea": "electronica"
+  },
+  "diagnostico_electronico": {
+    "descripcion": "Diagnostica un circuito",
+    "tarea": "electronica"
+  },
+  "adel_serie": {
+    "descripcion": "Resuelve un circuito de resistencias en serie usando el solver de ADEL",
+    "tarea": "electronica"
+  },
+  "buscar_conocimiento": {
+    "descripcion": "Busca información en la base de conocimiento local",
+    "tarea": "conocimiento"
+  },
+  "buscar_web": {
+    "descripcion": "Busca en la web (scraping DuckDuckGo, sin API key)",
+    "tarea": "general"
+  },
+  "leer_feed": {
+    "descripcion": "Lee un feed RSS/Atom y devuelve entradas recientes",
+    "tarea": "general"
+  },
+  "leer_pagina": {
+    "descripcion": "Descarga una URL y extrae su texto legible",
+    "tarea": "general"
+  }
+}
