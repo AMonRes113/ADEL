@@ -1,128 +1,37 @@
-
 from pathlib import Path
-
+import pytest
 from ..knowledge.markdown import MarkdownKnowledge
 from ..knowledge.buscador import BuscadorKnowledge
 from ..knowledge.conocimiento import ConocimientoAjolote
 from ..llm.ollama import GeneradorLocal
 from ..config import cargar_config
 
-
-# =========================
-# 1. Rutas
-# =========================
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 VAULT_DIR = BASE_DIR / "knowledge" / "vault"
 
 
-# =========================
-# 2. Crear sistema de conocimiento
-# =========================
-
-knowledge = MarkdownKnowledge(VAULT_DIR)
-
-buscador = BuscadorKnowledge(knowledge)
-
-conocimiento = ConocimientoAjolote(buscador)
+def test_knowledge_retrieval_without_network():
+    knowledge = MarkdownKnowledge(VAULT_DIR)
+    resultado = ConocimientoAjolote(BuscadorKnowledge(knowledge)).consultar("ley de ohm", top_k=1)
+    assert resultado["resultados"]
+    assert resultado["contexto"]
 
 
-# =========================
-# 3. Consulta
-# =========================
-
-consulta = input("\nTú: ").strip()
-
-resultado = conocimiento.consultar(
-    consulta,
-    top_k=1,
-)
+def test_ollama_is_optional():
+    config_path = Path(__file__).resolve().parents[4] / "config_ajolote_v7.json"
+    config = cargar_config(str(config_path))
+    ollama = GeneradorLocal(config)
+    assert isinstance(ollama.disponible(forzar=True), bool)
 
 
-# =========================
-# 4. Mostrar recuperación
-# =========================
-
-print("Consulta:", resultado["consulta"])
-
-documentos = resultado["resultados"]
-
-print("Documentos encontrados:", len(documentos))
-
-for documento in documentos:
-    print(
-        f"- {documento['titulo']} "
-        f"(coincidencias: {documento['coincidencias']}, "
-        f"puntuación: {documento['puntuacion']})"
-    )
-
-
-# =========================
-# 5. Obtener contexto
-# =========================
-
-contexto = resultado["contexto"]
-
-
-# =========================
-# 6. Cargar configuración
-# =========================
-
-config = cargar_config()
-
-
-# =========================
-# 7. Preparar Ollama
-# =========================
-
-ollama = GeneradorLocal(config)
-
-
-# =========================
-# 8. Crear mensajes
-# =========================
-
-mensajes = [
-    {
-        "role": "system",
-        "content": (
-            "Eres Ajolote, un asistente educativo. "
-            "Responde en español de forma clara y breve. "
-            "Usa únicamente el conocimiento proporcionado "
-            "como fuente principal para responder. "
-            "No inventes información que no esté respaldada "
-            "por el contexto."
-        ),
-    },
-    {
-        "role": "user",
-        "content": (
-            f"Estos son los documentos relevantes encontrados "
-            f"en la base de conocimiento:\n\n"
-            f"---\n"
-            f"{contexto}\n"
-            f"---\n\n"
-            f"Pregunta: {consulta}"
-        ),
-    },
-]
-
-
-# =========================
-# 9. Consultar Ollama
-# =========================
-
-respuesta = ollama.generar(mensajes)
-
-
-# =========================
-# 10. Mostrar respuesta
-# =========================
-
-print("\nRespuesta de Ajolote:")
-
-if respuesta:
-    print(respuesta)
-else:
-    print("Ollama no respondió.")
-
+if __name__ == "__main__":
+    consulta = input("\nTú: ").strip()
+    conocimiento = ConocimientoAjolote(BuscadorKnowledge(MarkdownKnowledge(VAULT_DIR)))
+    resultado = conocimiento.consultar(consulta, top_k=1)
+    print("Consulta:", resultado["consulta"])
+    print("Documentos encontrados:", len(resultado["resultados"]))
+    for documento in resultado["resultados"]:
+        print(f"- {documento['titulo']} (puntuación: {documento['puntuacion']})")
+    config_path = Path(__file__).resolve().parents[4] / "config_ajolote_v7.json"
+    respuesta = GeneradorLocal(cargar_config(str(config_path))).generar([{"role":"user","content":f"{resultado['contexto']}\nPregunta: {consulta}"}])
+    print("\nRespuesta de Ajolote:\n", respuesta or "Ollama no respondió.")

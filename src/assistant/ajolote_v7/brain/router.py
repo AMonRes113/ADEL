@@ -10,6 +10,7 @@ class Router:
     def __init__(self, dim, cfg):
 
         self.dim = dim
+        self.config = cfg
         self.hidden = cfg["router_hidden"]
 
         self.W1 = np.random.randn(dim, self.hidden) * 0.05
@@ -63,8 +64,16 @@ class Router:
         if regla is not None:
             tarea = regla
             conf = max(conf, 0.90)
+            accepted = True
+            fallback = False
+        else:
+            threshold = float(self.config.get("confidence_threshold", 0.60)) if hasattr(self, "config") else 0.60
+            accepted = conf >= threshold
+            fallback = not accepted
+            if fallback:
+                tarea = "general"
 
-        return {"task": tarea, "confidence": float(conf), "probabilities": probs}
+        return {"task": tarea, "confidence": float(conf), "probabilities": probs, "accepted": accepted, "fallback": fallback}
 
     def train(self, vector, target_task, lr=0.001):
 

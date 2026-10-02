@@ -17,4 +17,5 @@ venv/
 Thumbs.db
 
 # Logs
-*.log
+*.log.adel_data/
+*.tmp
