@@ -19,15 +19,15 @@
   "ollama": {
     "enabled": true,
     "base_url": "http://127.0.0.1:11434",
-    "model": "llama3.1:8b",
-    "timeout": 45,
+    "model": "qwen2.5:3b",
+    "timeout": 90,
     "ping_timeout": 0.35,
     "availability_cache_seconds": 60,
     "temperature": 0.35,
     "num_predict": 160,
     "stream": true,
     "keep_alive": "30m",
-    "num_ctx": 2048
+    "num_ctx": 4096
   },
   "conversation_history_turns": 6,
   "memory_retrieval_top_k": 6,

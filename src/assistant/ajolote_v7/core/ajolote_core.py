@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import re
@@ -37,6 +37,8 @@ class AjoloteCore:
     def __init__(self, config_path="config.json"):
 
         self.cfg = cargar_config(config_path)
+        config_file = Path(config_path)
+        self.persist_root = (config_file.resolve().parent / "ajolote_core") if config_file.is_absolute() or config_file.exists() else (Path.cwd() / "ajolote_core")
 
         seed = self.cfg["seed"]
 
@@ -837,6 +839,32 @@ class AjoloteCore:
             datos["resistances"]
         )
 
+    def _formatear_matematica(self, resultado):
+        """Convierte resultados simbólicos a una respuesta estable y legible."""
+        try:
+            if hasattr(resultado, "evalf") and resultado.is_Float:
+                return str(float(resultado))
+            return str(resultado)
+        except Exception:
+            return str(resultado)
+
+    def _conversar_impl(self, texto, ya_transmitido=False):
+        """Punto único de entrada no-streaming.
+
+        La implementación anterior referenciaba este método pero no lo
+        conservaba en el archivo segmentado. Se mantiene la ruta streaming
+        como fuente única para evitar dos motores conversacionales distintos.
+        """
+        if not isinstance(texto, str):
+            return {"respuesta": "La entrada debe ser texto.", "task": "general", "confidence": 0.0}
+        piezas = list(self.conversar_stream(texto))
+        respuesta = "".join(piezas).strip()
+        return {
+            "respuesta": respuesta,
+            "task": self._intencion_rapida(texto) or "general",
+            "confidence": 1.0,
+        }
+
     def conversar(self, texto):
         return self._conversar_impl(
             texto
@@ -1513,9 +1541,9 @@ class AjoloteCore:
 
     def guardar(
         self,
-        carpeta="ajolote_core"
+        carpeta=None
     ):
-        root = Path(carpeta)
+        root = Path(carpeta) if carpeta is not None else self.persist_root
 
         brain_dir = root / "brain"
         memory_dir = root / "memory"
@@ -1607,9 +1635,9 @@ class AjoloteCore:
 
     def cargar(
         self,
-        carpeta="ajolote_core"
+        carpeta=None
     ):
-        root = Path(carpeta)
+        root = Path(carpeta) if carpeta is not None else self.persist_root
 
         brain_dir = root / "brain"
         memory_dir = root / "memory"
