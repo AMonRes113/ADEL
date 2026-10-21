@@ -61,17 +61,67 @@ class GeneradorLocal:
         self._ultimo_chequeo = ahora
         return self._ultimo_estado
 
+
+    def modelos(self) -> list[str]:
+        """Devuelve los modelos instalados en la instancia local de Ollama."""
+        try:
+            req = urllib.request.Request(self._base_url() + "/api/tags", method="GET")
+            with urllib.request.urlopen(req, timeout=self.cfg.get("ollama", {}).get("ping_timeout", 2)) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            return [str(m.get("name")) for m in data.get("models", []) if m.get("name")]
+        except Exception:
+            return []
+
+    def seleccionar_modelo_disponible(self) -> str | None:
+        """Elige automáticamente un modelo instalado, sin introducir otro proveedor."""
+        modelos = self.modelos()
+        if not modelos:
+            self._ultimo_estado = False
+            return None
+        configurado = self.cfg.get("ollama", {}).get("model", "")
+        preferidos = [configurado, "qwen2.5:3b", "qwen2.5:7b", "llama3.1:8b", "llama3.2:3b"]
+        elegido = modelos[0]
+        for preferido in preferidos:
+            if not preferido:
+                continue
+            match = next((m for m in modelos if m == preferido or m.startswith(preferido + ":")), None)
+            if match:
+                elegido = match
+                break
+        self.cfg.setdefault("ollama", {})["model"] = elegido
+        self._ultimo_estado = True
+        self._ultimo_chequeo = time.time()
+        return elegido
+
+    def estado(self) -> dict:
+        modelos = self.modelos()
+        configurado = self.cfg.get("ollama", {}).get("model", "")
+        activo = configurado in modelos
+        if not activo and modelos:
+            elegido = self.seleccionar_modelo_disponible()
+            configurado = elegido or configurado
+            activo = bool(elegido)
+        return {
+            "provider": "ollama",
+            "available": bool(modelos),
+            "model": configurado,
+            "models": modelos,
+            "model_ready": activo,
+            "base_url": self._base_url(),
+        }
+
     def _payload(self, mensajes: List[Dict[str, str]], stream: bool) -> Dict[str, Any]:
 
         ollama_cfg = self.cfg.get("ollama", {})
 
         return {
-            "model": ollama_cfg.get("model", "llama3.1:8b"),
+            "model": ollama_cfg.get("model", "qwen2.5:3b"),
             "messages": mensajes,
             "stream": stream,
             "options": {
                 "temperature": ollama_cfg.get("temperature", 0.7),
                 "num_predict": ollama_cfg.get("num_predict", 220),
+                "num_ctx": ollama_cfg.get("num_ctx", 4096),
             },
             "keep_alive": ollama_cfg.get("keep_alive", "10m"),
         }
