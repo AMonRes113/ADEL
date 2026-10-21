@@ -1,0 +1,38 @@
+{
+  "nodes": {
+    "Ajolote Core": {
+      "datos": {
+        "tipo": "IA local híbrida",
+        "version": "7.0"
+      },
+      "created": 1789521207.235381
+    },
+    "Ley de Ohm": {
+      "datos": {
+        "formula": "V = I * R",
+        "categoria": "electricidad"
+      },
+      "created": 1789521207.235381
+    },
+    "electricidad": {
+      "datos": {},
+      "created": 1789521207.235381
+    },
+    "memoria episódica": {
+      "datos": {},
+      "created": 1789521207.235381
+    }
+  },
+  "relations": [
+    {
+      "subject": "Ley de Ohm",
+      "relation": "pertenece_a",
+      "object": "electricidad"
+    },
+    {
+      "subject": "Ajolote Core",
+      "relation": "tiene",
+      "object": "memoria episódica"
+    }
+  ]
+}
